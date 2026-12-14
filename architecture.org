@@ -67,7 +67,7 @@ valid backend.
 | =fussy-try-completions= (autoload)   | =try-completion= side. Delegates to =completion-flex-try-completion=. Registered in =completion-styles-alist=. |
 | =fussy-all-completions= (autoload)   | =all-completions= side. Outer wrapper that invokes =fussy-all-completions-v1=, under =while-no-input= when =fussy-cancel-on-input-fn= says so. |
 | =fussy-all-completions-v1=           | Core implementation. Filters, scores, sorts, highlights. |
-| =fussy-setup= (autoload)             | Activates fussy globally: pushes =fussy= onto =completion-styles=. |
+| =fussy-setup= (autoload)             | Activates fussy globally: pushes =fussy= onto =completion-styles= and sets fussy's categories in =completion-category-overrides=, keeping the other entries. |
 | =fussy-setup-fzf= / =fussy-setup-fuz=| Convenience wrappers that set the score-fn defcustom. |
 | =fussy-eglot-setup=                  | Adjusts eglot completion to play well with fussy.      |
 

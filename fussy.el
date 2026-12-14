@@ -1124,7 +1124,11 @@ If SCORE does not have indices to highlight, return STR unmodified."
 
 ;;;###autoload
 (defun fussy-setup ()
-  "Set up `fussy'."
+  "Set up `fussy'.
+
+Put `fussy' first in `completion-styles' and set the entries of the
+categories `fussy' handles in `completion-category-overrides'.  The
+entries of other categories are kept."
   (unless (memq 'fussy completion-styles)
     (push 'fussy completion-styles))
 
@@ -1138,25 +1142,35 @@ If SCORE does not have indices to highlight, return STR unmodified."
 
   ;; For example, project-find-file uses 'project-files which uses
   ;; substring completion by default. Set our own defaults.
-  (setq completion-category-overrides
-        '((file
-           ;; https://github.com/jojojames/fussy/issues/46
-           ;; https://github.com/minad/vertico?tab=readme-ov-file#tramp-hostname-and-username-completion-fixed-on-emacs-29
-           (styles fussy basic))
-          (buffer
-           (styles fussy basic))
-          (consult-location
-           (styles fussy basic))
-          (unicode-name
-           (styles fussy basic))
-          (project-file
-           (styles fussy basic))
-          (xref-location
-           (styles fussy basic))
-          (info-menu
-           (styles fussy basic))
-          (symbol-help
-           (styles fussy basic)))))
+  (let ((overrides
+         '((file
+            ;; https://github.com/jojojames/fussy/issues/46
+            ;; https://github.com/minad/vertico?tab=readme-ov-file#tramp-hostname-and-username-completion-fixed-on-emacs-29
+            (styles fussy basic))
+           (buffer
+            (styles fussy basic))
+           (consult-location
+            (styles fussy basic))
+           (unicode-name
+            (styles fussy basic))
+           (project-file
+            (styles fussy basic))
+           (xref-location
+            (styles fussy basic))
+           (info-menu
+            (styles fussy basic))
+           (symbol-help
+            (styles fussy basic)))))
+    ;; Keep the entries of other categories, set by the user or by other
+    ;; packages before this call.  `mapcar' builds a fresh list, so the
+    ;; old value, possibly a quoted constant, is not modified.
+    (setq completion-category-overrides
+          (append overrides
+                  (delq nil
+                        (mapcar (lambda (entry)
+                                  (unless (assq (car-safe entry) overrides)
+                                    entry))
+                                completion-category-overrides))))))
 
 (defun fussy-fzf--sort-highlight-advice (orig-fn completions)
   "Around advice for `fussy--sort' under `fussy-setup-fzf'.
