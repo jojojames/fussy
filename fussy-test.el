@@ -369,6 +369,31 @@ Called from `fussy-all-completions'."
         (should-not (fussy-cancel-on-input-p))))))
 
 ;;
+;; (@* "`fussy-setup'" )
+;;
+
+(ert-deftest fussy-setup-category-overrides-test ()
+  "Test `fussy-setup' keeps the overrides of other categories."
+  (let* ((completion-styles '(basic))
+         (old '((multi-category (styles orderless basic))
+                (file (styles basic partial-completion))))
+         (old-copy (copy-tree old))
+         (completion-category-overrides old))
+    (fussy-setup)
+    (should (equal (alist-get 'multi-category completion-category-overrides)
+                   '((styles orderless basic))))
+    ;; `fussy' replaces the entry of a category it handles.
+    (should (equal (alist-get 'file completion-category-overrides)
+                   '((styles fussy basic))))
+    (should (= (cl-count 'file completion-category-overrides :key #'car) 1))
+    ;; The old value is not modified.
+    (should (equal old old-copy))
+    ;; A second call changes nothing.
+    (let ((once (copy-tree completion-category-overrides)))
+      (fussy-setup)
+      (should (equal completion-category-overrides once)))))
+
+;;
 ;; (@* "Multibyte" )
 ;;
 ;; These exercise the fussy-level integration with the fzf-native C module
